@@ -33,7 +33,7 @@ def test_baseline_model(customers):
 
 # ---- my own tests below ----
 
-# AI-assisted (Claude), not yet checked by me
+# AI-assisted, checked by me
 def test_clean_does_not_change_input():
     raw = prep.load_raw("data/customers.csv")
     before = raw.copy()
@@ -72,3 +72,6 @@ def test_short_ticket_needs_human():
 def test_tickets_without_text_prints_usage(capsys):
     assert tickets.main([]) == 1
     assert "Usage:" in capsys.readouterr().err
+
+def test_threshold_boundary_custom():
+    assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
