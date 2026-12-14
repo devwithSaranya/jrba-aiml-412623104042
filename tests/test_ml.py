@@ -83,3 +83,15 @@ def test_encode_labels_ignores_case_and_spaces():
 def test_encode_labels_invalid_value():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+
+def test_valid_ticket_prediction():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"], df["category"])
+
+    category, confidence = tickets.predict_ticket(
+        model, "My internet connection is not working"
+    )
+
+    assert category in tickets.CATEGORIES
+    assert 0.0 <= confidence <= 1.0
