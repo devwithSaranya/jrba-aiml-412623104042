@@ -95,3 +95,58 @@ def test_valid_ticket_prediction():
 
     assert category in tickets.CATEGORIES
     assert 0.0 <= confidence <= 1.0
+
+
+# ---- ml_utils regression tests ----
+
+def test_confusion_counts():
+    y_true = [0, 0, 1, 1]
+    y_pred = [0, 1, 0, 1]
+
+    assert ml_utils.confusion_counts(y_true, y_pred) == (1, 1, 1, 1)
+
+
+def test_precision_recall():
+    y_true = [0, 0, 1, 1]
+    y_pred = [0, 1, 0, 1]
+
+    assert ml_utils.precision_recall(y_true, y_pred) == (0.5, 0.5)
+
+
+def test_precision_recall_zero_division():
+    y_true = [0, 0]
+    y_pred = [0, 0]
+
+    assert ml_utils.precision_recall(y_true, y_pred) == (0.0, 0.0)
+
+
+def test_f1_score():
+    assert ml_utils.f1(0.8, 0.5) == 0.615
+
+
+def test_f1_zero():
+    assert ml_utils.f1(0.0, 0.0) == 0.0
+
+
+def test_split_and_scale_no_data_leakage():
+    import numpy as np
+    from sklearn.model_selection import train_test_split
+
+    X = np.array([[i] for i in range(8)])
+    y = np.array([0, 1, 0, 1, 0, 1, 0, 1])
+
+    _, _, _, _, scaler = ml_utils.split_and_scale(X, y)
+
+    X_train, _, _, _ = train_test_split(
+        X,
+        y,
+        test_size=0.25,
+        random_state=42,
+        stratify=y
+    )
+
+    assert scaler.mean_[0] == pytest.approx(X_train.mean())
+
+def test_confusion_counts_different_lengths():
+    with pytest.raises(ValueError):
+        ml_utils.confusion_counts([0, 1], [0])
